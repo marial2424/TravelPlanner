@@ -18,4 +18,10 @@ export interface ICountries {
   };
   capital: string[];
   region: string;
+  currencies: Record<string, { name: string; symbol: string }>;
+  languages: Record<string, string>;
+  population: number;
+  area: number;
+  timezones: string[];
+  continents: string[];
 }
