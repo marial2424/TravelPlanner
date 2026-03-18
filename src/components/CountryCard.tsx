@@ -9,6 +9,7 @@ import {
   Stack,
 } from "@mui/material";
 import FavoriteBorderIcon from "@mui/icons-material/FavoriteBorder";
+import FavoriteIcon from "@mui/icons-material/Favorite"; // დავამატე წითელი გულისთვის
 import AddIcon from "@mui/icons-material/Add";
 import LocationOnOutlinedIcon from "@mui/icons-material/LocationOnOutlined";
 import LanguageIcon from "@mui/icons-material/Language";
@@ -18,18 +19,21 @@ import type { ICountries } from "../interfaces/Countries";
 interface CountryCardProps {
   country: ICountries;
   onClick: () => void;
+  isFavorite: boolean; // სავალდებულო გახდა
+  onToggleFavorite: () => void; // სავალდებულო გახდა
 }
 
-const CountryCard = ({ country, onClick }: CountryCardProps) => {
+const CountryCard = ({ country, onClick, isFavorite, onToggleFavorite }: CountryCardProps) => {
   return (
-    <Card 
-    onClick={onClick}
+    <Card
+      onClick={onClick}
       sx={{
         borderRadius: 4,
         boxShadow: "0 4px 20px rgba(0,0,0,0.08)",
         overflow: "hidden",
         height: "100%",
         position: "relative",
+        cursor: "pointer",
         transition: "transform 0.2s",
         "&:hover": { transform: "translateY(-5px)" },
       }}
@@ -42,20 +46,30 @@ const CountryCard = ({ country, onClick }: CountryCardProps) => {
           right: 12,
           display: "flex",
           gap: 1,
+          zIndex: 2, // რომ დროშის ზემოთ იყოს
         }}
       >
         <IconButton
           size="small"
+          onClick={(e) => {
+            e.stopPropagation(); // რომ მოდალი არ გაიხსნას
+            onToggleFavorite();
+          }}
           sx={{
             bgcolor: "rgba(255,255,255,0.8)",
             backdropFilter: "blur(4px)",
             "&:hover": { bgcolor: "white" },
           }}
         >
-          <FavoriteBorderIcon fontSize="small" sx={{ color: "#555" }} />
+          {isFavorite ? (
+            <FavoriteIcon fontSize="small" sx={{ color: "#f44336" }} />
+          ) : (
+            <FavoriteBorderIcon fontSize="small" sx={{ color: "#555" }} />
+          )}
         </IconButton>
         <IconButton
           size="small"
+          onClick={(e) => e.stopPropagation()}
           sx={{
             bgcolor: "rgba(255,255,255,0.8)",
             backdropFilter: "blur(4px)",
@@ -66,7 +80,6 @@ const CountryCard = ({ country, onClick }: CountryCardProps) => {
         </IconButton>
       </Box>
 
-      {/* დროშა */}
       <CardMedia
         component="img"
         height="180"
@@ -76,7 +89,6 @@ const CountryCard = ({ country, onClick }: CountryCardProps) => {
       />
 
       <CardContent sx={{ p: 2.5 }}>
-        {/* ქვეყნის სახელი */}
         <Typography
           variant="h6"
           sx={{ fontWeight: 700, mb: 1.5, color: "#1a1a1a" }}
@@ -84,7 +96,6 @@ const CountryCard = ({ country, onClick }: CountryCardProps) => {
           {country.name.common}
         </Typography>
 
-        {/* დეტალები */}
         <Stack spacing={1} sx={{ mb: 2 }}>
           <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
             <LocationOnOutlinedIcon sx={{ fontSize: 18, color: "#757575" }} />
@@ -108,7 +119,6 @@ const CountryCard = ({ country, onClick }: CountryCardProps) => {
           </Box>
         </Stack>
 
-        {/* რეგიონის Chip */}
         <Chip
           label={country.region}
           size="small"
